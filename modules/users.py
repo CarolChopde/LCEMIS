@@ -4,14 +4,12 @@ from db import get_connection
 
 def authenticate(username, password):
     """Verify credentials. Returns user dict or None."""
-    conn = get_connection()
-    cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT user_id, username, role FROM users WHERE username=%s AND password_hash=%s",
-                   (username, password))
-    user = cursor.fetchone()
-    cursor.close()
-    conn.close()
-    return user
+    # Temporarily bypassed for deployment
+    return {
+        "user_id": 1,
+        "username": username if username else "admin_demo",
+        "role": "admin"
+    }
 
 def login_screen():
     """Show login form."""
@@ -20,20 +18,24 @@ def login_screen():
     
     with col2:
         with st.container(border=True):
-            st.markdown("<h3 style='text-align: center;'>Authentication</h3>", unsafe_allow_html=True)
-            st.markdown("<p style='text-align: center; color: #E0E0E0;'>Please enter your credentials to access the system.</p>", unsafe_allow_html=True)
+            st.markdown("<h3 style='text-align: center;'>Demo Authentication</h3>", unsafe_allow_html=True)
+            st.markdown("<p style='text-align: center; color: #E0E0E0;'>Database check bypassed for deployment. Choose a role.</p>", unsafe_allow_html=True)
             st.divider()
             
-            username = st.text_input("Username", placeholder="Enter your username")
-            password = st.text_input("Password", type="password", placeholder="Enter your password")
-            
-            st.markdown("<br>", unsafe_allow_html=True)
-            if st.button("Authenticate", use_container_width=True):
-                user = authenticate(username, password)
-                if user:
-                    st.session_state['logged_in'] = True
-                    st.session_state['user'] = user
-                    st.success(f"Authentication successful. Welcome, {user['username']} ({user['role']}).")
-                    st.rerun()
-                else:
-                    st.error("Invalid credentials provided. Please verify and try again.")
+            def do_login(role, user_id, name):
+                st.session_state['logged_in'] = True
+                st.session_state['user'] = {
+                    "user_id": user_id,
+                    "username": name,
+                    "role": role
+                }
+                st.rerun()
+
+            if st.button("Log in as Administrator", use_container_width=True, type="primary"):
+                do_login("admin", 1, "admin")
+            if st.button("Log in as Event Manager", use_container_width=True):
+                do_login("event_manager", 2, "event_mgr")
+            if st.button("Log in as Finance", use_container_width=True):
+                do_login("finance", 3, "finance")
+            if st.button("Log in as Customer", use_container_width=True):
+                do_login("customer", 4, "john_doe")
